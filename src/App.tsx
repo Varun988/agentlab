@@ -7,6 +7,7 @@ import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
 import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"; // checkpoint10-workspace
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
+import GuidedWorkspace from "./components/GuidedWorkspace";
 import ReportWorkspace from "./components/ReportWorkspace";
 import ConformanceWorkspace from "./components/ConformanceWorkspace";
 import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
@@ -30,8 +31,9 @@ import {
 import "./index.css";
 
 function App() {
-  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance" | "report">("inspector");
+  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance" | "report" | "guide">("inspector");
   const [url, setUrl] = useState("");
+  const [inspectedUrl, setInspectedUrl] = useState("");
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);
@@ -43,6 +45,7 @@ function App() {
   async function inspect() {
     setError("");
     setResult(null);
+    setInspectedUrl("");
     setReports({});
     setNetworkError({});
     setLoading(true);
@@ -50,6 +53,7 @@ function App() {
     try {
       const inspection = await fetchManifest(url.trim());
       setResult(inspection);
+      setInspectedUrl(url.trim());
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Inspection failed."
@@ -89,7 +93,11 @@ function App() {
         <div className="sidebar-label">WORKSPACE</div>
 
         <nav aria-label="Workspace">
-          <button type="button" className={`nav-item workspace-nav ${workspace === "inspector" ? "active" : ""}`}
+                    <button type="button" className={`nav-item workspace-nav ${workspace === "guide" ? "active" : ""}`}
+            aria-current={workspace === "guide" ? "page" : undefined} onClick={() => setWorkspace("guide")}>
+            <CheckCircle2 size={18} /> Guided Testing
+          </button>
+<button type="button" className={`nav-item workspace-nav ${workspace === "inspector" ? "active" : ""}`}
             aria-current={workspace === "inspector" ? "page" : undefined} onClick={() => setWorkspace("inspector")}>
             <Search size={18} /> Manifest Inspector
           </button>
@@ -319,7 +327,7 @@ function App() {
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
           : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
-          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace /> : workspace === "report" ? <ReportWorkspace /> : <InteroperabilityWorkspace />}
+          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace />  : workspace === "report" ? <ReportWorkspace /> : workspace === "guide" ? <GuidedWorkspace url={url} onUrlChange={value=>{setUrl(value);setResult(null);setInspectedUrl("");setReports({});}} inspectionReady={Boolean(result)&&inspectedUrl===url.trim()} networkCount={inspectedUrl===url.trim()?Object.keys(reports).length:0} busy={loading} error={error} onInspect={()=>void inspect()} onNavigate={setWorkspace} /> : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>
