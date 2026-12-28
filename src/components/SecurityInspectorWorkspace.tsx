@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { inspectSecurity, type SecurityFinding } from "../lib/security";
+import {publishWorkspaceEvidence} from "../lib/workspaceEvidence";
 export default function SecurityInspectorWorkspace() {
   const [url,setUrl] = useState(""); const [findings,setFindings] = useState<SecurityFinding[]>([]);
   const [coverage,setCoverage] = useState({declared:0,attempted:0,loaded:0,failed:0,truncated:0});
@@ -26,6 +27,7 @@ export default function SecurityInspectorWorkspace() {
       if (truncated) result.push({id:"S-COVERAGE-LIMIT",severity:"low",title:"Inspection limit reached",evidence:`${truncated} declared network(s) were not attempted.`,recommendation:"Inspect additional definitions separately.",evidencePath:"networks"});
       setCoverage({declared,attempted,loaded:networks.length,failed:failures.length,truncated});
       setFindings(result); setLoaded(true);
+      publishWorkspaceEvidence({kind:"security",status:"observed",source:"security",subject:target.href,count:result.length});
     } catch(e) { setError(e instanceof Error ? e.message : String(e)); }
     finally {setBusy(false);}
   }

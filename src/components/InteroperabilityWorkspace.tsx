@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {fetchManifest,type Inspection} from '../lib/inspect';
 import {inspectNetwork,type NetworkReport} from '../lib/network';
 import {comparePeerReferences,validatePeerUrl,type PeerFinding} from '../lib/interoperability';
+import {publishWorkspaceEvidence} from '../lib/workspaceEvidence';
 type Site={url:string;manifest:Inspection;reports:NetworkReport[];errors:string[]};
 async function inspectSite(url:string):Promise<Site>{
  const manifest=await fetchManifest(url);
@@ -20,7 +21,10 @@ export default function InteroperabilityWorkspace(){
    if(new URL(a).origin===new URL(b).origin)throw new Error('Choose two different origins to test cross-site readiness.');
    const result=await Promise.allSettled([inspectSite(a),inspectSite(b)]);
    if(result.some(r=>r.status==='rejected'))throw new Error(result.map((r,i)=>r.status==='rejected'?`Site ${i+1}: ${r.reason instanceof Error?r.reason.message:String(r.reason)}`:'').filter(Boolean).join(' | '));
-   setSites([(result[0] as PromiseFulfilledResult<Site>).value,(result[1] as PromiseFulfilledResult<Site>).value]);
+   const first=(result[0] as PromiseFulfilledResult<Site>).value;
+   const second=(result[1] as PromiseFulfilledResult<Site>).value;
+   setSites([first,second]);
+   publishWorkspaceEvidence({kind:'interoperability',status:'observed',source:'interop',subject:a,count:first.reports.length+second.reports.length});
   }catch(e){setError(e instanceof Error?e.message:'Inspection failed.');}finally{setBusy(false);}
  }
  const peerFindings:PeerFinding[]=sites?sites.flatMap((site,i)=>site.reports.flatMap(rep=>comparePeerReferences(rep.agents,sites[1-i].url))):[];

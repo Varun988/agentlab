@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {consolidateReport,type ConsolidatedReport} from "../lib/report";
+import {publishWorkspaceEvidence} from "../lib/workspaceEvidence";
 type Source="conformance"|"security"|"interoperability";
 const labels:Record<Source,string>={conformance:"Conformance evidence JSON",security:"Security findings JSON",interoperability:"Interoperability findings JSON (optional)"};
 export default function ReportWorkspace(){
@@ -18,6 +19,12 @@ export default function ReportWorkspace(){
   function download(){if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="agentlab-consolidated-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
+  function generateReport(){
+    const generated=consolidateReport(sources);
+    setReport(generated);
+    // Reports without an established site cannot be attributed to the guided target.
+    if(generated.site) publishWorkspaceEvidence({kind:"report",status:"observed",source:"report",subject:generated.site,count:generated.items.length});
+  }
   const kinds:Source[]=["conformance","security","interoperability"];
   return <div><div className="eyebrow">CHECKPOINT 15B | EVIDENCE AGGREGATION</div>
     <h1>Report Generator</h1><p className="subtitle">Combine exported AgentLab findings into one privacy-conscious report. Files are processed locally in your browser.</p>
@@ -27,7 +34,7 @@ export default function ReportWorkspace(){
         {sources[k]!==undefined&&<span className="green"> Loaded</span>}
         {errors[k]&&<p className="red" role="alert">{errors[k]}</p>}</div>)}
       <p className="note">Use exports from Conformance Tester and Security Inspector. The Interoperability Tester does not yet provide a matching export. Missing sections are reported as limitations. Maximum 5 MB per file.</p>
-      <button type="button" disabled={!sources.conformance&&!sources.security&&!sources.interoperability} onClick={()=>setReport(consolidateReport(sources))}>Generate consolidated report</button>
+      <button type="button" disabled={!sources.conformance&&!sources.security&&!sources.interoperability} onClick={generateReport}>Generate consolidated report</button>
     </section>
     {report&&<section className="card" aria-live="polite"><h2>Consolidated findings</h2>
       <p className="hint">Site: {report.site??"Not established"}</p>

@@ -1,7 +1,7 @@
 import AIDiagnostics from "./components/AIDiagnostics";
 import RuntimeSandbox from "./components/RuntimeSandbox";
 import RuntimeReadiness from "./components/RuntimeReadiness";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useInspectionBroadcast } from "./lib/inspectionBridge"; // agentlab-checkpoint8
 import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
@@ -9,7 +9,8 @@ import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
 import GuidedWorkspace from "./components/GuidedWorkspace";
 import ReportWorkspace from "./components/ReportWorkspace";
-import {emptyEvidenceSession, recordEvidence, clearEvidenceForSubject, type EvidenceSession} from "./lib/evidenceSession";
+import {emptyEvidenceSession, recordEvidence, clearEvidenceForSubject, sanitizeEvidenceSubject, type EvidenceSession} from "./lib/evidenceSession";
+import {subscribeWorkspaceEvidence} from "./lib/workspaceEvidence";
 import ConformanceWorkspace from "./components/ConformanceWorkspace";
 import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
 import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
@@ -36,6 +37,12 @@ function App() {
   const [url, setUrl] = useState("");
   const [inspectedUrl, setInspectedUrl] = useState("");
   const [evidenceSession, setEvidenceSession] = useState<EvidenceSession>(() => emptyEvidenceSession());
+  // Only evidence from the currently inspected target is accepted.
+  useEffect(() => subscribeWorkspaceEvidence(event => {
+    const current = sanitizeEvidenceSubject(url.trim());
+    if (!current || current !== sanitizeEvidenceSubject(inspectedUrl) || current !== event.subject) return;
+    setEvidenceSession(previous => recordEvidence(previous, event));
+  }), [url, inspectedUrl]);
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);

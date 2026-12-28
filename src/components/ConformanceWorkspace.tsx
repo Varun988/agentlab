@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {analyzeRuntimeEvidence,type RuntimeEvidenceReport} from "../lib/runtimeEvidence";
 import {inspectConformance,type ConformanceCheck,type ArtifactCoverage} from "../lib/conformance";
+import {publishWorkspaceEvidence} from "../lib/workspaceEvidence";
 const empty:ArtifactCoverage={declared:0,loaded:0,failed:0,skipped:0};
 export default function ConformanceWorkspace(){
   const [url,setUrl]=useState("");const [checks,setChecks]=useState<ConformanceCheck[]>([]);
@@ -34,7 +35,9 @@ export default function ConformanceWorkspace(){
           definitions.set(i,await r.json());}catch{failed++;}
       }
       const c={declared:entries.length,loaded:definitions.size,failed,skipped:Math.max(0,entries.length-12)};
-      setCoverage(c);setChecks(inspectConformance(manifest,definitions,c));setDone(true);
+      const reviewed=inspectConformance(manifest,definitions,c);
+      setCoverage(c);setChecks(reviewed);setDone(true);
+      publishWorkspaceEvidence({kind:"conformance",status:"observed",source:"conformance",subject:target.href,count:reviewed.length});
     }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
   }
   return <div><div className="eyebrow">MVP PROFILE 0.3 | PRELIMINARY ARTIFACT REVIEW</div><h1>Conformance Tester</h1>
