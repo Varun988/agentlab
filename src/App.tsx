@@ -5,6 +5,9 @@ import { useState } from "react";
 import { useInspectionBroadcast } from "./lib/inspectionBridge"; // agentlab-checkpoint8
 import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
+import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"; // checkpoint10-workspace
+import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
+import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
 import {
   Activity,
   Search,
@@ -24,6 +27,7 @@ import {
 import "./index.css";
 
 function App() {
+  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop">("inspector");
   const [url, setUrl] = useState("");
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
@@ -82,22 +86,25 @@ function App() {
         <div className="sidebar-label">WORKSPACE</div>
 
         <nav aria-label="Workspace">
-          <div className="nav-item active">
-            <Search size={18} />
-            Manifest Inspector
-          </div>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "inspector" ? "active" : ""}`}
+            aria-current={workspace === "inspector" ? "page" : undefined} onClick={() => setWorkspace("inspector")}>
+            <Search size={18} /> Manifest Inspector
+          </button>
 
-          <div className="nav-item muted">
-            <Network size={18} />
-            Network Visualizer
-            <small>Soon</small>
-          </div>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "visualizer" ? "active" : ""}`}
+            aria-current={workspace === "visualizer" ? "page" : undefined} onClick={() => setWorkspace("visualizer")}>
+            <Network size={18} /> Network Visualizer
+          </button>
 
-          <div className="nav-item muted">
-            <Activity size={18} />
-            Runtime Debugger
-            <small>Soon</small>
-          </div>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "debugger" ? "active" : ""}`}
+            aria-current={workspace === "debugger" ? "page" : undefined} onClick={() => setWorkspace("debugger")}>
+            <Activity size={18} /> Runtime Debugger
+          </button>
+
+          <button type="button" className={`nav-item workspace-nav ${workspace === "interop" ? "active" : ""}`}
+            aria-current={workspace === "interop" ? "page" : undefined} onClick={() => setWorkspace("interop")}>
+            <Network size={18} /> Interoperability Tester
+          </button>
 
           <div className="nav-item muted">
             <ShieldCheck size={18} />
@@ -120,6 +127,7 @@ function App() {
         </header>
 
         <section className="content">
+          {workspace === "inspector" ? <>
           {/* checkpoint7-own-runtime */}
           <section className="card">
             <h2>AgentLab native browser agent</h2>
@@ -296,6 +304,12 @@ function App() {
               </p>
             </div>
           )}
+          </> : workspace === "visualizer" ? <NetworkVisualizerWorkspace inspection={result} reports={reports}
+            errors={networkError} loadingNetwork={loadingNetwork}
+            onInspect={() => setWorkspace("inspector")}
+            onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
+          : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
+          : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>

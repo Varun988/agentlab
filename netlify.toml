@@ -1,0 +1,7 @@
+# AgentLab: root-path Vite static deployment
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Do not use a catch-all SPA rewrite: native agent and runtime assets
+# must return real files and real 404s, not the dashboard HTML.

@@ -312,3 +312,19 @@ pre {
 .agent-launch-button {display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:12px 18px;border-radius:9px;background:#6366f1;color:#fff;text-decoration:none;font-weight:700;min-height:44px;transition:background .15s ease;}
 .agent-launch-button:hover {background:#4f46e5;color:#fff;}
 .agent-launch-button:focus-visible {outline:3px solid #a5b4fc;outline-offset:3px;}
+
+/* checkpoint10-workspace */
+.workspace-nav { display:flex; align-items:center; gap:12px; width:100%; border:0; text-align:left; cursor:pointer; font:inherit; color:inherit; background:transparent; }
+.workspace-nav:focus-visible { outline:2px solid #a5b4fc; outline-offset:2px; }
+.workspace-nav.active { background:#4338ca; color:white; }
+.visualizer-select { display:block; width:100%; max-width:520px; padding:11px; margin:12px 0; border:1px solid #475569; border-radius:8px; background:#0f172a; color:#f8fafc; }
+.visualizer-workspace .graph-canvas { min-height:400px; }
+
+/* checkpoint11a */
+.trace-list{display:grid;gap:10px;margin-top:14px}.trace-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;border:1px solid #334155;border-radius:8px}.trace-row strong{min-width:200px}.trace-row small{opacity:.75}
+
+/* checkpoint11c */
+.trace-timeline{display:grid;gap:9px;margin-top:14px}.trace-span{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px;border:1px solid #475569;border-left:3px solid #818cf8;border-radius:6px}.trace-span strong{min-width:100px}.trace-span small{opacity:.7}.trace-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* checkpoint12 */
+.interop-form{display:grid;gap:14px}.interop-form label{display:grid;gap:6px}.interop-form input{width:100%;padding:12px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#fff}.interop-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
