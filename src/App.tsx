@@ -7,6 +7,7 @@ import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
 import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"; // checkpoint10-workspace
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
+import ConformanceWorkspace from "./components/ConformanceWorkspace";
 import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
 import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
 import {
@@ -28,7 +29,7 @@ import {
 import "./index.css";
 
 function App() {
-  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security">("inspector");
+  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance">("inspector");
   const [url, setUrl] = useState("");
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
@@ -110,6 +111,10 @@ function App() {
           <button type="button" className={`nav-item workspace-nav ${workspace === "security" ? "active" : ""}`}
             aria-current={workspace === "security" ? "page" : undefined} onClick={() => setWorkspace("security")}>
             <ShieldCheck size={18} /> Security Inspector
+          </button>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "conformance" ? "active" : ""}`}
+            aria-current={workspace === "conformance" ? "page" : undefined} onClick={() => setWorkspace("conformance")}>
+            <CheckCircle2 size={18} /> Conformance Tester
           </button>
         </nav>
 
@@ -309,7 +314,7 @@ function App() {
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
           : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
-          : workspace === "security" ? <SecurityInspectorWorkspace /> : <InteroperabilityWorkspace />}
+          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace /> : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>
