@@ -6,12 +6,20 @@ if(channel) channel.addEventListener('message', e => {
 });
 // checkpoint11a: tool boundary timing; do not broadcast report contents.
 const trace = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('agentlab-runtime-events-v1') : null;
+// checkpoint17b-target: whitelist URL identity, never emit query, hash, credentials or report contents.
+function safeManifestUrl(value) {
+ if(typeof value!=='string')return null;
+ try {const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return null;
+  return u.origin+u.pathname;}catch{return null;}
+}
 async function tracedGetReport() {
- const start=performance.now(); let outcome='error';
- try { const result=await getReport(); outcome=result?.ok ? 'success' : 'unavailable'; return result; }
+ const start=performance.now(); let outcome='error';let result;
+ try { result=await getReport(); outcome=result?.ok ? 'success' : 'unavailable'; return result; }
  finally { trace?.postMessage({schema:'agentlab.runtime-event.v1',id:crypto.randomUUID(),
    at:new Date().toISOString(),source:'native-inspector',kind:'tool.get_inspection_report',
-   status:outcome,durationMs:Math.round(performance.now()-start)}); }
+   status:outcome,durationMs:Math.round(performance.now()-start),
+   ...(outcome==='success'&&safeManifestUrl(result?.report?.manifestUrl)
+     ? {manifestUrl:safeManifestUrl(result.report.manifestUrl)} : {})}); }
 }
 async function getReport() {
  if(!channel) return {ok:false,reason:'BroadcastChannel unavailable.'};

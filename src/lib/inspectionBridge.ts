@@ -1,5 +1,6 @@
 // agentlab-checkpoint9: ephemeral evidence-grounded report bridge, no raw manifest or keys.
 import { useEffect } from "react";
+import {sanitizeEvidenceSubject} from "./evidenceSession"; // checkpoint17b-target
 const CHANNEL = "agentlab-inspection-v1";
 const MAX_FINDINGS = 40;
 function object(v: unknown): Record<string, unknown> | null {
@@ -20,7 +21,7 @@ function findings(value: unknown, prefix: string) {
     };
   });
 }
-export function makeInspectionSnapshot(inspection: unknown, reports: unknown) {
+export function makeInspectionSnapshot(inspection: unknown, reports: unknown, manifestUrl?: unknown) {
   const manifest = object(inspection);
   if (!manifest) return null;
   const published = Array.isArray(manifest.networks) ? manifest.networks : [];
@@ -44,6 +45,7 @@ export function makeInspectionSnapshot(inspection: unknown, reports: unknown) {
   });
   return {
     schema: "agentlab.inspection.v2",
+    ...(sanitizeEvidenceSubject(manifestUrl) ? {manifestUrl:sanitizeEvidenceSubject(manifestUrl)} : {}),
     observedAt: new Date().toISOString(),
     scope: "Preliminary structural checks only; runtime behavior and full specification conformance not evaluated",
     publishedNetworkCount: published.length,
@@ -57,16 +59,16 @@ export function makeInspectionSnapshot(inspection: unknown, reports: unknown) {
     },
   };
 }
-export function useInspectionBroadcast(inspection: unknown, reports: unknown) {
+export function useInspectionBroadcast(inspection: unknown, reports: unknown, manifestUrl?: unknown) {
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
     const channel = new BroadcastChannel(CHANNEL);
-    const snapshot = makeInspectionSnapshot(inspection, reports);
+    const snapshot = makeInspectionSnapshot(inspection, reports, manifestUrl);
     const send = () => channel.postMessage({ type: "agentlab:report", snapshot });
     channel.addEventListener("message", event => {
       if (event.data?.type === "agentlab:request") send();
     });
     send();
     return () => channel.close();
-  }, [inspection, reports]);
+  }, [inspection, reports, manifestUrl]);
 }

@@ -48,7 +48,7 @@ function App() {
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Inspection | null>(null);
-  useInspectionBroadcast(result, reports); // agentlab-checkpoint8
+  useInspectionBroadcast(result, reports, inspectedUrl===url.trim()?inspectedUrl:null); // agentlab-checkpoint8
   const [error, setError] = useState("");
 
   async function inspect() {
@@ -340,7 +340,7 @@ function App() {
             errors={networkError} loadingNetwork={loadingNetwork}
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
-          : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
+          : workspace === "debugger" ? <RuntimeDebuggerWorkspace targetUrl={inspectedUrl===url.trim()?inspectedUrl:""} />
           : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace />  : workspace === "report" ? <ReportWorkspace /> : workspace === "guide" ? <GuidedWorkspace url={url} onUrlChange={value=>{setUrl(value);setResult(null);setInspectedUrl("");setReports({});setEvidenceSession(emptyEvidenceSession());}} evidenceSession={clearEvidenceForSubject(evidenceSession,url.trim())} inspectionReady={Boolean(result)&&inspectedUrl===url.trim()} networkCount={inspectedUrl===url.trim()?Object.keys(reports).length:0} busy={loading} error={error} onInspect={()=>void inspect()} onNavigate={setWorkspace} /> : <InteroperabilityWorkspace />}
         </section>
       </main>

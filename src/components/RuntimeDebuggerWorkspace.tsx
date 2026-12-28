@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import {buildTimeline,safeExport,type TraceEvent} from "../lib/traceTimeline";
+import {matchRuntimeTargetEvidence} from "../lib/runtimeTargetEvidence";
+import {publishWorkspaceEvidence} from "../lib/workspaceEvidence";
 const CHANNEL="agentlab-runtime-events-v1";
 const valid=(x:unknown):x is TraceEvent=>{
  if(!x || typeof x!=="object")return false;
@@ -14,15 +16,21 @@ const valid=(x:unknown):x is TraceEvent=>{
  (v.spanId===undefined || (typeof v.spanId==="string" && /^s[0-9]+$/.test(v.spanId))) &&
  (v.parentId===undefined || (typeof v.parentId==="string" && /^s[0-9]+$/.test(v.parentId)));
 };
-export default function RuntimeDebuggerWorkspace(){
+export default function RuntimeDebuggerWorkspace({targetUrl}:{targetUrl:string}){
  const [events,setEvents]=useState<TraceEvent[]>([]);
  useEffect(()=>{
   if(typeof BroadcastChannel==="undefined")return;
   const channel=new BroadcastChannel(CHANNEL);
-  const onMessage=(e:MessageEvent<unknown>)=>{if(valid(e.data))setEvents(prev=>[e.data as TraceEvent,...prev].slice(0,200));};
+  const onMessage=(e:MessageEvent<unknown>)=>{
+   if(!valid(e.data))return;
+   const event=e.data as TraceEvent;
+   setEvents(prev=>[event,...prev].slice(0,200));
+   const match=matchRuntimeTargetEvidence(event,targetUrl);
+   if(match)publishWorkspaceEvidence({kind:"runtime",status:"observed",source:"debugger",subject:match.subject,count:1});
+  };
   channel.addEventListener("message",onMessage);
   return ()=>{channel.removeEventListener("message",onMessage);channel.close();};
- },[]);
+ },[targetUrl]);
  const rows=buildTimeline(events);
  const exportTrace=()=>{
   const blob=new Blob([JSON.stringify(safeExport(events),null,2)],{type:'application/json'});
@@ -34,6 +42,10 @@ export default function RuntimeDebuggerWorkspace(){
   <div className="eyebrow">OBSERVED BROWSER RUNTIME EVENTS</div>
   <h1>Runtime Debugger <span className="badge">Experimental</span></h1>
   <p className="subtitle">Live, sanitized TraceBus events from the native Inspector Agent. Timeline rows are correlated by runtime span and parent IDs, not inferred from text.</p>
+  <div className="card"><h2>Runtime target attribution</h2>
+   <p className="hint">{targetUrl?`Guided target: ${targetUrl}`:"Inspect a manifest in Guided Testing first to select a target."}</p>
+   <p className="note">Runtime events must explicitly include a matching manifestUrl and a completed successful run marker to count as target-attributed evidence. Legacy events remain visible but do not verify this website. This is observation, not certification.</p>
+  </div>
   <div className="card"><h2>Start an observed run</h2>
    <p className="hint">Keep this tab open. Launch the native Inspector Agent in a same-origin tab and invoke its inspection tool.</p>
    <a className="agent-launch-button" href="/agentlab-agent/index.html" target="_blank" rel="noopener noreferrer">Open native Inspector Agent ↗</a>
