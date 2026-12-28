@@ -9,6 +9,7 @@ import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
 import GuidedWorkspace from "./components/GuidedWorkspace";
 import ReportWorkspace from "./components/ReportWorkspace";
+import {emptyEvidenceSession, recordEvidence, clearEvidenceForSubject, type EvidenceSession} from "./lib/evidenceSession";
 import ConformanceWorkspace from "./components/ConformanceWorkspace";
 import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
 import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
@@ -34,6 +35,7 @@ function App() {
   const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance" | "report" | "guide">("inspector");
   const [url, setUrl] = useState("");
   const [inspectedUrl, setInspectedUrl] = useState("");
+  const [evidenceSession, setEvidenceSession] = useState<EvidenceSession>(() => emptyEvidenceSession());
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);
@@ -46,6 +48,7 @@ function App() {
     setError("");
     setResult(null);
     setInspectedUrl("");
+    setEvidenceSession(emptyEvidenceSession());
     setReports({});
     setNetworkError({});
     setLoading(true);
@@ -54,6 +57,7 @@ function App() {
       const inspection = await fetchManifest(url.trim());
       setResult(inspection);
       setInspectedUrl(url.trim());
+      setEvidenceSession(recordEvidence(emptyEvidenceSession(), {kind:"manifest",status:"observed",source:"inspector",subject:url.trim(),count:1}));
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Inspection failed."
@@ -69,6 +73,9 @@ function App() {
     try {
       const report = await inspectNetwork(url.trim(), path, front);
       setReports(prev => ({...prev, [name]: report}));
+      if (inspectedUrl === url.trim()) {
+        setEvidenceSession(prev => recordEvidence(prev, {kind:"network",status:"observed",source:"inspector",subject:url.trim(),count:(prev.records.network?.count ?? 0) + (reports[name] ? 0 : 1)}));
+      }
     } catch (e) {
       setNetworkError(prev => ({...prev, [name]: e instanceof Error ? e.message : "Network inspection failed"}));
     } finally { setLoadingNetwork(null); }
@@ -327,7 +334,7 @@ function App() {
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
           : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
-          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace />  : workspace === "report" ? <ReportWorkspace /> : workspace === "guide" ? <GuidedWorkspace url={url} onUrlChange={value=>{setUrl(value);setResult(null);setInspectedUrl("");setReports({});}} inspectionReady={Boolean(result)&&inspectedUrl===url.trim()} networkCount={inspectedUrl===url.trim()?Object.keys(reports).length:0} busy={loading} error={error} onInspect={()=>void inspect()} onNavigate={setWorkspace} /> : <InteroperabilityWorkspace />}
+          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace />  : workspace === "report" ? <ReportWorkspace /> : workspace === "guide" ? <GuidedWorkspace url={url} onUrlChange={value=>{setUrl(value);setResult(null);setInspectedUrl("");setReports({});setEvidenceSession(emptyEvidenceSession());}} evidenceSession={clearEvidenceForSubject(evidenceSession,url.trim())} inspectionReady={Boolean(result)&&inspectedUrl===url.trim()} networkCount={inspectedUrl===url.trim()?Object.keys(reports).length:0} busy={loading} error={error} onInspect={()=>void inspect()} onNavigate={setWorkspace} /> : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>

@@ -1,6 +1,7 @@
 import type {FormEvent} from "react";
+import {summarizeEvidence, exportEvidenceSession, type EvidenceSession} from "../lib/evidenceSession";
 type Workspace="inspector"|"visualizer"|"debugger"|"interop"|"security"|"conformance"|"report"|"guide";
-type Props={url:string;onUrlChange:(value:string)=>void;inspectionReady:boolean;networkCount:number;busy:boolean;error:string;onInspect:()=>void;onNavigate:(workspace:Workspace)=>void};
+type Props={evidenceSession:EvidenceSession;url:string;onUrlChange:(value:string)=>void;inspectionReady:boolean;networkCount:number;busy:boolean;error:string;onInspect:()=>void;onNavigate:(workspace:Workspace)=>void};
 const steps:{id:string;title:string;description:string;workspace:Workspace}[]=[
  {id:"manifest",title:"1. Discover and inspect",description:"Inspect the published manifest. The result is recorded only after the fetch succeeds.",workspace:"inspector"},
  {id:"network",title:"2. Inspect and visualize networks",description:"Load a network definition in Manifest Inspector, then explore the Network Visualizer.",workspace:"visualizer"},
@@ -11,7 +12,14 @@ const steps:{id:string;title:string;description:string;workspace:Workspace}[]=[
 ];
 export default function GuidedWorkspace(p:Props){
  function submit(e:FormEvent){e.preventDefault();p.onInspect();}
- const manifest=p.inspectionReady;const network=manifest&&p.networkCount>0;
+ const manifest=p.inspectionReady&&p.evidenceSession.records.manifest?.status==="observed";
+ const network=manifest&&p.networkCount>0&&p.evidenceSession.records.network?.status==="observed";
+ const summary=summarizeEvidence(p.evidenceSession);
+ function downloadEvidence(){
+   const blob=new Blob([exportEvidenceSession(p.evidenceSession)],{type:"application/json"});
+   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download="agentlab-evidence-session.json";link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
  return <div><div className="eyebrow">CHECKPOINT 16A | GUIDED TESTING</div><h1>Guided Testing</h1>
  <p className="subtitle">Follow one workflow from public manifest to evidence report. Progress is based on verified inspection state, not on opening a workspace.</p>
  <section className="card"><h2>Target agentic website</h2>
@@ -20,6 +28,11 @@ export default function GuidedWorkspace(p:Props){
  <p className="note">Public HTTPS manifest recommended. Browser fetches omit credentials. Changing the URL resets the guide's inspection evidence.</p>
  {p.error&&<p className="red" role="alert">{p.error}</p>}
  <p className="hint" aria-live="polite">Manifest: {manifest?"Verified for current URL":"Not verified"} | Network definitions loaded: {network?p.networkCount:0}</p>
+ </section>
+ <section className="card"><h2>Shared evidence session</h2>
+ <p className="hint" aria-live="polite">Observed categories: {summary.observed} | Not evaluated: {summary.notEvaluated} | Missing: {summary.missing}</p>
+ <p className="note">Only aggregate metadata from successful manifest and network inspections is shared so far. Observed means an inspection ran, not that the website passed conformance or security checks. The export is not a consolidated conformance report.</p>
+ <button type="button" onClick={downloadEvidence} disabled={summary.observed===0}>Export session JSON</button>
  </section>
  <section className="card"><h2>Workflow</h2>
  {steps.map(step=>{const verified=step.id==="manifest"?manifest:step.id==="network"?network:false;
