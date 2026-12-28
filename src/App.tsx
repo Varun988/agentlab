@@ -7,6 +7,7 @@ import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
 import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"; // checkpoint10-workspace
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
+import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
 import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
 import {
   Activity,
@@ -27,7 +28,7 @@ import {
 import "./index.css";
 
 function App() {
-  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop">("inspector");
+  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security">("inspector");
   const [url, setUrl] = useState("");
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
@@ -106,11 +107,10 @@ function App() {
             <Network size={18} /> Interoperability Tester
           </button>
 
-          <div className="nav-item muted">
-            <ShieldCheck size={18} />
-            Security Inspector
-            <small>Soon</small>
-          </div>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "security" ? "active" : ""}`}
+            aria-current={workspace === "security" ? "page" : undefined} onClick={() => setWorkspace("security")}>
+            <ShieldCheck size={18} /> Security Inspector
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -309,7 +309,7 @@ function App() {
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
           : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
-          : <InteroperabilityWorkspace />}
+          : workspace === "security" ? <SecurityInspectorWorkspace /> : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>
