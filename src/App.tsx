@@ -7,6 +7,7 @@ import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
 import NetworkVisualizerWorkspace from "./components/NetworkVisualizerWorkspace"; // checkpoint10-workspace
 import RuntimeDebuggerWorkspace from "./components/RuntimeDebuggerWorkspace"; // checkpoint11a
+import ReportWorkspace from "./components/ReportWorkspace";
 import ConformanceWorkspace from "./components/ConformanceWorkspace";
 import SecurityInspectorWorkspace from "./components/SecurityInspectorWorkspace";
 import InteroperabilityWorkspace from "./components/InteroperabilityWorkspace"; // checkpoint12-interop
@@ -29,7 +30,7 @@ import {
 import "./index.css";
 
 function App() {
-  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance">("inspector");
+  const [workspace, setWorkspace] = useState<"inspector" | "visualizer" | "debugger" | "interop" | "security" | "conformance" | "report">("inspector");
   const [url, setUrl] = useState("");
   const [reports, setReports] = useState<Record<string, NetworkReport>>({});
   const [networkError, setNetworkError] = useState<Record<string, string>>({});
@@ -115,6 +116,10 @@ function App() {
           <button type="button" className={`nav-item workspace-nav ${workspace === "conformance" ? "active" : ""}`}
             aria-current={workspace === "conformance" ? "page" : undefined} onClick={() => setWorkspace("conformance")}>
             <CheckCircle2 size={18} /> Conformance Tester
+          </button>
+          <button type="button" className={`nav-item workspace-nav ${workspace === "report" ? "active" : ""}`}
+            aria-current={workspace === "report" ? "page" : undefined} onClick={() => setWorkspace("report")}>
+            <FileJson size={18} /> Report Generator
           </button>
         </nav>
 
@@ -314,7 +319,7 @@ function App() {
             onInspect={() => setWorkspace("inspector")}
             onLoad={(name, path, front) => void loadDefinition(name, path, front)} />
           : workspace === "debugger" ? <RuntimeDebuggerWorkspace />
-          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace /> : <InteroperabilityWorkspace />}
+          : workspace === "security" ? <SecurityInspectorWorkspace /> : workspace === "conformance" ? <ConformanceWorkspace /> : workspace === "report" ? <ReportWorkspace /> : <InteroperabilityWorkspace />}
         </section>
       </main>
     </div>
