@@ -130,7 +130,11 @@ export async function fetchManifest(
   try {
     const response = await fetch(parsed.toString(), {
       signal: controller.signal,
-      credentials: "omit",
+      credentials:
+            typeof window !== "undefined" &&
+            parsed.origin === window.location.origin
+              ? "same-origin"
+              : "omit",
       redirect: "follow"
     });
 

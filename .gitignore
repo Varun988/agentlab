@@ -41,28 +41,15 @@ __pycache__/
 *.checkpoint*.bak
 
 # Temporary files
-*.log
-.DS_Store
 
 # Local installer scripts
 agentlab_checkpoint*_installer.py
 agentlab_ui_and_issues_patch.py
 
 # Dependencies
-node_modules/
-dist/
 
 # Credentials
-.env
-.env.*
-!.env.example
 
 # Temporary files
-*.bak
-*.log
-__pycache__/
-*.pyc
 
 # Development installers
-agentlab_checkpoint*_installer.py
-agentlab_ui_and_issues_patch.py

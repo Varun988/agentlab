@@ -2,6 +2,7 @@ import AIDiagnostics from "./components/AIDiagnostics";
 import RuntimeSandbox from "./components/RuntimeSandbox";
 import RuntimeReadiness from "./components/RuntimeReadiness";
 import { useState } from "react";
+import { useInspectionBroadcast } from "./lib/inspectionBridge"; // agentlab-checkpoint8
 import { inspectNetwork, type NetworkReport } from "./lib/network";
 import NetworkGraph from "./components/NetworkGraph";
 import {
@@ -29,6 +30,7 @@ function App() {
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Inspection | null>(null);
+  useInspectionBroadcast(result, reports); // agentlab-checkpoint8
   const [error, setError] = useState("");
 
   async function inspect() {
@@ -121,7 +123,7 @@ function App() {
           {/* checkpoint7-own-runtime */}
           <section className="card">
             <h2>AgentLab native browser agent</h2>
-            <p className="hint">Run our own published Inspector Agent using the reference browser runtime. This is a separate execution page; dashboard findings are not yet passed automatically.</p>
+            <p className="hint">Run our own published Inspector Agent using the reference browser runtime. This native agent can retrieve the current inspection findings through a read-only browser tool. Keep this dashboard open in another tab on the same origin.</p>
             <a className="agent-launch-button" href="/agentlab-agent/index.html" target="_blank" rel="noopener noreferrer">Open AgentLab Inspector Agent ↗</a>
           </section>
           {/* checkpoint5b-runtime-sandbox */}
@@ -254,7 +256,7 @@ function App() {
                         <p>Source: {reports[network.name].url}</p>
                         {/* checkpoint4-network-graph */}
                         <NetworkGraph agents={reports[network.name].agents} front={network.front_man} />
-                        <h3>Agents ({reports[network.name].agents.length})</h3>
+                        <h3>Network entries ({reports[network.name].agents.length})</h3>
                         {reports[network.name].agents.map(agent => <div className="agent-detail" key={agent.name}>
                           <strong>{agent.name}</strong>
                           <p>{agent.description || "No description"}</p>

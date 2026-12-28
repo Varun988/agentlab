@@ -27,7 +27,7 @@ export function validateNetwork(data: unknown, front: string, url = ""): Network
   for (const agent of agents) for (const call of agent.calls) {
     if (!names.has(call) && !/^https?:\/\//.test(call)) findings.push({level: "warning", message: `${agent.name} references ${call}, which needs external/tool resolution.`});
   }
-  findings.push({level: "pass", message: `Read ${agents.length} named agent entries.`});
+  findings.push({level: "pass", message: `Read ${agents.length} named network entries (agents and toolbox capabilities).`});
   findings.push({level: "warning", message: "Preliminary checks only, not official conformance certification."});
   return {url, agents, findings};
 }
@@ -38,7 +38,11 @@ export async function inspectNetwork(manifestUrl: string, path: string, front: s
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch(target.toString(), {credentials: "omit", signal: controller.signal});
+    const response = await fetch(target.toString(), {
+      credentials: typeof window !== "undefined" && target.origin === window.location.origin
+        ? "same-origin" : "omit",
+      signal: controller.signal
+    });
     if (!response.ok) throw new Error(`Network fetch failed: HTTP ${response.status}`);
     const text = await response.text();
     if (text.length > 2000000) throw new Error("Network JSON exceeds 2 MB.");
