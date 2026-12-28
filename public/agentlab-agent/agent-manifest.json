@@ -20,7 +20,9 @@
   "peer_policy": {
     "mode": "closed"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://worldwideagenticweb.org"
+  ],
   "deployment": {
     "mode": "static"
   },
