@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "description": "AgentLab inspection and diagnostics network"
+  },
+  "tools": [
+    {
+      "name": "agentlab_inspector",
+      "function": {
+        "description": "Explains agent network inspection and validation findings"
+      },
+      "instructions": "You are the AgentLab inspector. Explain structural validation results clearly. Never claim that a network is conformant without actual conformance evidence. Do not invent test outcomes. Do not reveal API keys or secrets.",
+      "tools": []
+    }
+  ]
+}

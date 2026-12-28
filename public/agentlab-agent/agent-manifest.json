@@ -1,0 +1,27 @@
+{
+  "brand": "AgentLab Inspector",
+  "networks": [
+    {
+      "name": "agentlab_diagnostics",
+      "front_man": "agentlab_inspector",
+      "hocon": "./agentlab.network.json",
+      "description": "Explain validated findings from AgentLab without claiming untested conformance.",
+      "sample_queries": [
+        "Explain what the current inspection checks.",
+        "What should I test next?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "allowed_peers": [],
+  "deployment": {
+    "mode": "static"
+  }
+}

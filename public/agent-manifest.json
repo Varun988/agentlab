@@ -1,0 +1,17 @@
+{
+  "brand": "AgentLab",
+  "networks": [
+    {
+      "name": "agentlab_diagnostics",
+      "front_man": "agentlab_inspector",
+      "hocon": "./agentlab.network.json",
+      "description": "AgentLab browser-based agent network inspection assistant"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "model": "alibaba/qwen3.8-flash"
+  },
+  "peer_policy": "deny",
+  "allowed_peers": []
+}

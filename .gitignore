@@ -1,0 +1,68 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Dependencies and builds
+node_modules/
+dist/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# Installer backups
+*.bak
+*.checkpoint*.bak
+
+# Temporary files
+*.log
+.DS_Store
+
+# Local installer scripts
+agentlab_checkpoint*_installer.py
+agentlab_ui_and_issues_patch.py
+
+# Dependencies
+node_modules/
+dist/
+
+# Credentials
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.bak
+*.log
+__pycache__/
+*.pyc
+
+# Development installers
+agentlab_checkpoint*_installer.py
+agentlab_ui_and_issues_patch.py
