@@ -4,9 +4,9 @@
 
 > **Status:** Hackathon project / experimental developer toolkit. AgentLab provides evidence-grounded inspection and debugging, **not** formal security certification, penetration testing, or full specification conformance certification.
 
-**Repository:** [Varun988/agentlab](https://github.com/Varun988/agentlab)  
-**Live demo:** [AgentLab on Netlify](https://delightful-salamander-7c523f.netlify.app)  
-**Example published manifest:** [AgentLab agent manifest](https://delightful-salamander-7c523f.netlify.app/agentlab-agent/agent-manifest.json)
+**Repository:** [Varun988/agentlab](https://github.com/Varun988/agentlab)
+**Live demo:** [AgentLab on Vercel](https://agentlab-ivory.vercel.app)
+**Example published manifest:** [AgentLab agent manifest](https://agentlab-ivory.vercel.app/agentlab-agent/agent-manifest.json)
 
 ## Contents
 
@@ -157,7 +157,7 @@ This is the fastest way to understand the product **without an API key**.
 3. Enter the public example manifest URL:
 
    ```text
-   https://delightful-salamander-7c523f.netlify.app/agentlab-agent/agent-manifest.json
+   https://agentlab-ivory.vercel.app/agentlab-agent/agent-manifest.json
    ```
 
 4. Click **Inspect manifest**. A successful fetch should produce manifest inspection evidence.
@@ -245,19 +245,19 @@ flowchart TD
 
 ### Layers and responsibilities
 
-**1. Presentation layer**  
+**1. Presentation layer**
 React components implement each workspace, forms, loading/error states, visualizations, and exports.
 
-**2. Deterministic analysis layer**  
+**2. Deterministic analysis layer**
 TypeScript utilities parse and inspect manifests, network definitions, conformance evidence, security declarations, and peer references. This layer is intentionally independent of an LLM for most checks.
 
-**3. Evidence layer**  
+**3. Evidence layer**
 The evidence session stores only allowlisted metadata such as category, source, sanitized subject URL, count, and timestamp. Workspaces publish validated events; Guided Testing reads the shared session.
 
-**4. Native browser agent**  
+**4. Native browser agent**
 Static files under `public/agentlab-agent/` provide the native Inspector Agent and browser runtime. Its `TraceBus` records runtime spans; a sanitized subset can be broadcast to the dashboard.
 
-**5. External sites and providers**  
+**5. External sites and providers**
 Public manifests and network definitions are fetched by the browser. LLM calls, when configured, depend on the selected provider. Browser CORS and provider authentication still apply.
 
 ### Why no central evidence database?
@@ -514,7 +514,7 @@ AgentLab is a static-site-friendly Vite application. A typical deployment flow i
 6. Confirm the native agent page loads and the dashboard can access it on the same origin.
 7. Run a real browser inspection and check for CORS or missing-asset errors.
 
-**Example deployment:** [AgentLab on Netlify](https://delightful-salamander-7c523f.netlify.app).
+**Example deployment:** [AgentLab on Vercel](https://agentlab-ivory.vercel.app).
 
 A local successful build does **not** prove the current deployed site has the same commit. Verify the deployed version separately after each release.
 

@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 // Reference runtime is JavaScript without a TypeScript declaration file.
-// @ts-ignore runtime JS module is intentionally imported as-is
+// @ts-expect-error runtime JS module is intentionally imported as-is
 import {requiresThirdPartyApproval,consumeRemoteBudget,releaseRemoteBudget,consumeAgentBudget} from "../../public/agentlab-agent/runtime/runner.js";
 const base="https://agentlab.example/agentlab-agent/";
 function composition(overrides:Record<string,unknown>={}){

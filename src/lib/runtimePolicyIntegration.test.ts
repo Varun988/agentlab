@@ -1,5 +1,5 @@
 import {describe,it,expect,vi} from "vitest";
-// @ts-ignore JavaScript reference runtime has no declaration file
+// @ts-expect-error JavaScript reference runtime has no declaration file
 import {dispatchToolCall} from "../../public/agentlab-agent/runtime/runner.js";
 const baseOrigin="https://agentlab.example/agentlab-agent/";
 const peer="https://peer.example/widget";
