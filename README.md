@@ -392,6 +392,44 @@ Browsers restrict cross-origin reads unless the remote server permits them. This
 
 BYOK means a user configures their own model-provider credentials. It avoids embedding a shared provider secret in a public static site. Keep keys out of repositories and exports; the project does not claim independent certification of every possible provider/key-isolation behavior.
 
+#### Browser Credential Storage and Security
+
+AgentLab uses a browser-based Bring Your Own Key (BYOK)
+configuration for supported LLM providers.
+
+**Important:** Saved BYOK profiles may contain API keys and are
+stored in the browser's localStorage for the current website origin.
+
+The runtime also uses sessionStorage for credentials and model
+settings applied within an individual browser tab.
+
+Saved profiles can remain available after the browser is closed.
+
+On loopback development hosts, the reference runtime can mirror
+saved profiles into a cookie. This behavior is restricted to
+localhost and loopback addresses and is not enabled for the
+public Vercel deployment.
+
+### Recommended Security Practices
+
+- Use dedicated API keys for development and demonstrations.
+- Configure provider-side spending limits.
+- Never use production credentials for public demonstrations.
+- Do not share screenshots containing credentials.
+- Remove saved BYOK profiles after testing.
+- Clear the website's browser storage when credentials are no
+  longer required.
+- Revoke disposable test keys through the provider dashboard.
+
+Deleting a saved profile does not necessarily clear credentials
+already applied to another browser tab.
+
+Browser storage is not a secure vault. Scripts executing within
+the same origin may be able to access stored credentials.
+
+AgentLab does not claim independent certification of its
+credential-storage security.
+
 ### MCP and remote calls
 
 The runtime includes tool and remote-call pathways. Automated policy tests have covered scenarios such as remote consent denial, budget exhaustion, and MCP approval/denial behavior. These tests are valuable regression evidence, but they do not independently verify every deployment, provider, or external site.
